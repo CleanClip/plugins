@@ -56,7 +56,7 @@ export function check(source, { official = false } = {}) {
   if (m.id && !official && RESERVED.some(p => m.id.toLowerCase().startsWith(p))) errors.push(`\`@id\` must not start with ${RESERVED.map(p => `\`${p}\``).join(', ')}`)
   if (m.version && !/^\d{1,6}(\.\d{1,6}){0,3}$/.test(m.version)) errors.push('`@version` must look like `1.0` or `1.2.3`')
   for (const [key, max] of [['name', 60], ['name_zh', 60], ['about', 200], ['about_zh', 200]]) if (m[key]?.length > max) errors.push(`\`@${key.replace('_', ':')}\` is longer than ${max} characters`)
-  for (const host of m.network) if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(host)) errors.push(`\`@network\` needs full host names without https:// or a path: \`${clean(host)}\``)
+  for (const host of m.network) if (host !== 'images' && !/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(host)) errors.push(`\`@network\` needs full host names without https:// or a path: \`${clean(host)}\``)
   for (const lib of m.use) if (!LIBRARIES.includes(lib)) errors.push(`\`@use\` has no \`${clean(lib)}\``)
   // 下面几条 App 装的时候也会查，这里先查，免得上架了却装不上
   for (const type of m.accepts) if (!/^(\*|multiple|image-text|\.[A-Za-z0-9]+|[a-z]+\/(\*|[\w.+-]+)|[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+)$/.test(type)) errors.push(`\`@accepts\` does not know \`${clean(type)}\``)

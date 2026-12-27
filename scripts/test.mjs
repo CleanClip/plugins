@@ -42,6 +42,7 @@ test('checks', () => {
   assert.match(errors(code('', 'return', '1.0', 'cc.cleanclip.json')), /must not start/)
   assert.match(errors(code('', 'return', 'v1')), /@version/)
   assert.match(errors(code('// @network https://a.com/x')), /@network/)
+  assert.doesNotMatch(errors(code('// @network images')) || '', /@network/)
   assert.match(errors(code('// @use lodash')), /@use/)
   assert.match(errors(code('// @setting a number "x"')), /@setting/)
   assert.match(errors(code('// @setting a choice "x"')), /options/)
