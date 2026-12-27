@@ -1,0 +1,10 @@
+{
+  // plugins.cleanclip.cc：把 dist 分支转给 App，用户不用直接连 GitHub。在这个文件夹里跑 npx wrangler deploy
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "cleanclip-plugins",
+  "main": "./index.mjs",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "plugins.cleanclip.cc", "custom_domain": true }]
+}

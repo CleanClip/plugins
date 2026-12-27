@@ -1,0 +1,22 @@
+name: Submit a plugin / 提交插件
+description: Add your plugin to the directory in CleanClip / 把你的插件放进 CleanClip 的插件目录
+title: "[Plugin] "
+labels: [submission]
+body:
+  - type: input
+    id: address
+    attributes:
+      label: GitHub address / GitHub 地址
+      description: Your public repository, or a link to the plugin file in it. / 你的公开仓库，或者里面那个插件文件的链接。
+      placeholder: https://github.com/you/your-plugin
+    validations:
+      required: true
+  - type: checkboxes
+    id: terms
+    attributes:
+      label: Please confirm / 请确认
+      options:
+        - label: I wrote this plugin or have the right to share it, and CleanClip may review, copy and distribute it. / 插件是我写的或我有权分享，CleanClip 可以审核、保存和分发它。
+          required: true
+        - label: The description says everything it does, including what it sends and where. / 说明里写清楚了它做的每件事，包括发送什么、发到哪里。
+          required: true

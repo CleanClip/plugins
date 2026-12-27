@@ -1,0 +1,26 @@
+name: Publish
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: publish
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # 私钥放在这个环境里，只有 main 能用
+    environment: publish
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: node --test scripts/test.mjs
+      - run: node scripts/build.mjs
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+      # App 从 dist 分支读。每次都是全新的一份，不留历史
+      - run: sh scripts/publish.sh

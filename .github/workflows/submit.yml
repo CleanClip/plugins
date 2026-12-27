@@ -1,0 +1,23 @@
+name: Submission
+on:
+  issues:
+    types: [opened, edited, reopened]
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+concurrency:
+  group: submit-${{ github.event.issue.number }}
+jobs:
+  check:
+    if: contains(github.event.issue.labels.*.name, 'submission') && github.event.issue.state == 'open'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      # 提交的内容只从事件文件里读，不拼进命令；插件代码只读，不运行
+      - run: node scripts/submit.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
