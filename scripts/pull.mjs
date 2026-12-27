@@ -12,7 +12,7 @@ export function describe({ manifest: m, warnings }, source, old, issue) {
   const rows = [
     ['插件', `${clean(m.name)}（\`${clean(m.id)}\`）`], ['说明', clean(m.about)], ['版本', old ? `${clean(old.manifest.version)} → ${clean(m.version)}` : clean(m.version)],
     ['作者', clean(source.author)], ['原文件', link], ['处理', m.accepts.map(a => `\`${clean(a)}\``).join('、')],
-    ['联网', m.network.length ? m.network.map(h => `\`${h}\`${added.includes(h) ? '（**新增**）' : ''}`).join('、') : '不联网'],
+    ['联网', m.network.length ? m.network.map(h => `${h === 'images' ? '下载内容里引用的图片' : `\`${h}\``}${added.includes(h) ? '（**新增**）' : ''}`).join('、') : '不联网'],
     ['AI', m.ai ? `会用用户的 AI 服务${old && !old.manifest.ai ? '（**新增**）' : ''}` : '不用'],
   ]
   return [
