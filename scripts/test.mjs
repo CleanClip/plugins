@@ -131,18 +131,19 @@ globalThis.fetch = async url => { const p = new URL(url).pathname
 })
 
 test('worker', async () => {
-  const store = new Map(), asked = []
+  const store = new Map(), asked = [], waiting = []
   let time = 0, up = [true, true], text = 'one'
   const tools = {
-    cache: { match: async k => store.get(k.url)?.clone(), put: async (k, r) => { store.set(k.url, r) } }, now: () => time, later: p => p,
+    cache: { match: async k => store.get(k.url)?.clone(), put: async (k, r) => { store.set(k.url, r) } }, now: () => time, later: p => waiting.push(p),
     get: async url => { asked.push(url); const i = SOURCES.findIndex(s => url.startsWith(s)); if (!up[i]) throw new Error('down'); return url.includes('missing') ? new Response('', { status: 404 }) : new Response(text) },
   }
   const ask = async (path, method = 'GET') => { const r = await serve(new Request('https://plugins.cleanclip.cc' + path, { method }), tools); return [r.status, await r.text(), r] }
   assert.deepEqual((await ask('/catalog.json')).slice(0, 2), [200, 'one'])
   text = 'two'
   assert.equal((await ask('/catalog.json?x=1'))[1], 'one') // 一分钟内不再去取，加参数也绕不过
-  time = 61000; assert.equal((await ask('/catalog.json'))[1], 'two')
-  up = [false, true]; text = 'three'; time += 61000; assert.equal((await ask('/catalog.json'))[1], 'three')
+  time = 61000; assert.equal((await ask('/catalog.json'))[1], 'one'); await Promise.all(waiting) // 先给旧的，后台取新的
+  assert.equal((await ask('/catalog.json'))[1], 'two')
+  up = [false, true]; text = 'three'; time += 3601000; assert.equal((await ask('/catalog.json'))[1], 'three')
   up = [false, false]; time += 1e9; assert.equal((await ask('/catalog.json'))[1], 'three') // 都取不到，给上次的
   assert.equal((await ask('/js/a-1.js'))[0], 502)
   up = [true, true]; assert.match((await ask('/js/a-1.js'))[2].headers.get('cache-control'), /immutable/)
