@@ -32,7 +32,7 @@ export function manifest(source) {
   return {
     id: one('id'), version: one('version'), name: one('name'), name_zh: one('name:zh'), about: one('about'), about_zh: one('about:zh'),
     accepts: [...new Set(all('accepts'))], network: [...new Set(all('network').map(h => h.toLowerCase()))].sort(), use: all('use'),
-    match: one('match'), timeouts: fields.filter(([k]) => k === 'timeout').map(([, v]) => v), settings: fields.filter(([k]) => k === 'setting').map(([, v]) => v), ai: fields.some(([k]) => k === 'ai'),
+    match: one('match'), requires: one('requires'), timeouts: fields.filter(([k]) => k === 'timeout').map(([, v]) => v), settings: fields.filter(([k]) => k === 'setting').map(([, v]) => v), ai: fields.some(([k]) => k === 'ai'),
   }
 }
 
@@ -57,6 +57,9 @@ export function check(source, { official = false } = {}) {
   if (m.version && !/^\d{1,6}(\.\d{1,6}){0,3}$/.test(m.version)) errors.push('`@version` must look like `1.0` or `1.2.3`')
   for (const [key, max] of [['name', 60], ['name_zh', 60], ['about', 200], ['about_zh', 200]]) if (m[key]?.length > max) errors.push(`\`@${key.replace('_', ':')}\` is longer than ${max} characters`)
   for (const host of m.network) if (host !== 'images' && !/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(host)) errors.push(`\`@network\` needs full host names without https:// or a path: \`${clean(host)}\``)
+  // 用了新功能却不写，旧版 App 会说插件坏了
+  if (m.requires && !/^\d{1,4}(\.\d{1,4}){0,2}$/.test(m.requires)) errors.push('`@requires` must look like `3.5`')
+  else if ((m.network.includes('images') || /\.(canvas|measure|picture)\s*\(/.test(source)) && (!m.requires || isNewer('3.5', m.requires))) errors.push('`@network images`, `ctx.canvas`, `ctx.measure` and `ctx.picture` need `// @requires 3.5`')
   for (const lib of m.use) if (!LIBRARIES.includes(lib)) errors.push(`\`@use\` has no \`${clean(lib)}\``)
   // 下面几条 App 装的时候也会查，这里先查，免得上架了却装不上
   for (const type of m.accepts) if (!/^(\*|multiple|image-text|\.[A-Za-z0-9]+|[a-z]+\/(\*|[\w.+-]+)|[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+)$/.test(type)) errors.push(`\`@accepts\` does not know \`${clean(type)}\``)

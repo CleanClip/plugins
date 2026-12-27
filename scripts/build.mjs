@@ -20,7 +20,7 @@ export function index(root, serial) {
     const hash = sha256(code), file = `js/${folder.replaceAll('.', '-')}-${hash.slice(0, 12)}.js` // 内容变了名字就变，不怕缓存
     files.push([file, code])
     plugins.push({
-      id: m.id, file, sha256: hash, version: m.version, accepts: m.accepts, name: m.name, name_zh: m.name_zh, about: m.about, about_zh: m.about_zh, network: m.network, ai: m.ai || undefined,
+      id: m.id, file, sha256: hash, version: m.version, accepts: m.accepts, name: m.name, name_zh: m.name_zh, about: m.about, about_zh: m.about_zh, network: m.network, ai: m.ai || undefined, requires: m.requires,
       author: source.official ? undefined : source.author, source: source.official ? undefined : `https://github.com/${source.repo}/blob/${source.commit}/${source.path.split('/').map(encodeURIComponent).join('/')}`,
     })
   }
