@@ -4,7 +4,8 @@
 // @name:zh   长文转卡片
 // @about     Turns an article into a set of 3:4 pictures (1080 × 1440), ready to post. Downloads the pictures in the article
 // @about:zh  把一篇长文变成一组 3:4 的竖图（1080 × 1440），直接发小红书。文章里有图片时会下载下来放进去
-// @version   1.0
+// @version   1.0.1
+// @requires  3.5
 // @accepts   text/plain, text/html
 // @match     ^[\s\S]{60}
 // @network   images
